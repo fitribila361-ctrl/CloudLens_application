@@ -173,15 +173,81 @@ st.markdown(
     section[data-testid="stSidebar"] {
         background: linear-gradient(180deg, #1E247A 0%, #171B5E 100%);
     }
-    section[data-testid="stSidebar"] p,
-section[data-testid="stSidebar"] h1,
-section[data-testid="stSidebar"] h2,
-section[data-testid="stSidebar"] h3,
-section[data-testid="stSidebar"] h4,
-section[data-testid="stSidebar"] span,
-section[data-testid="stSidebar"] li {
-    color: #FFFFFF !important;
-}
+  section[data-testid="stSidebar"] p,
+    section[data-testid="stSidebar"] h1,
+    section[data-testid="stSidebar"] h2,
+    section[data-testid="stSidebar"] h3,
+    section[data-testid="stSidebar"] h4,
+    section[data-testid="stSidebar"] span,
+    section[data-testid="stSidebar"] li {
+        color: #FFFFFF !important;
+    }
+
+    /* Tombol navigasi sidebar: latar biru, teks putih */
+    section[data-testid="stSidebar"] .stButton > button {
+        background: #00A8E8 !important;
+        color: #FFFFFF !important;
+        border: none !important;
+        border-radius: 8px !important;
+        font-weight: 600 !important;
+        padding: 10px 14px !important;
+        text-align: center !important;
+        font-size: 14px !important;
+    }
+
+    section[data-testid="stSidebar"] .stButton > button p {
+        color: #FFFFFF !important;
+        font-weight: 600 !important;
+    }
+
+    section[data-testid="stSidebar"] .stButton > button:hover {
+        background: #0284C7 !important;
+        color: #FFFFFF !important;
+    }
+
+    /* Responsif untuk HP dan laptop */
+    @media (max-width: 768px) {
+        .stApp {
+            padding-left: 0.5rem !important;
+            padding-right: 0.5rem !important;
+        }
+        .top-banner {
+            padding: 14px 16px !important;
+        }
+        .top-banner h2 {
+            font-size: 18px !important;
+        }
+        .top-banner p {
+            font-size: 12px !important;
+        }
+        .card {
+            padding: 12px !important;
+        }
+        section[data-testid="stSidebar"] .stButton > button {
+            font-size: 13px !important;
+            padding: 8px 10px !important;
+        }
+        .stImage img, .stFileUploader {
+            max-width: 100% !important;
+        }
+        div[style*="max-width:780px"] {
+            margin: 16px 8px !important;
+            padding: 20px !important;
+        }
+        div[style*="display:flex"] {
+            flex-wrap: wrap !important;
+        }
+        div[style*="display:flex"] > div {
+            min-width: 45% !important;
+        }
+    }
+
+    @media (min-width: 1200px) {
+        .block-container {
+            max-width: 1180px !important;
+            padding-top: 1.5rem !important;
+        }
+    }
     .top-banner {
         background: linear-gradient(90deg, #20267D 0%, #2B3A9E 100%);
         padding: 20px 26px;
