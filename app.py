@@ -36,7 +36,7 @@ INFO_CUACA = {
 @st.cache_resource
 def load_model():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    ckpt = torch.load("cloudlens_export.pth", map_location=device)
+    ckpt = torch.load("cloudlens_export_fp16.pth", map_location=device)
     classes = ckpt["classes"]
     model = models.resnet18(weights=None)
     model.fc = nn.Sequential(
