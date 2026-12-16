@@ -381,22 +381,22 @@ if page == "Beranda":
             </p>
             <div style="display:flex;gap:12px;margin:24px 0;">
                 <div style="flex:1;border:1px solid #E2E8F0;border-radius:8px;padding:16px;text-align:center;background:#F8FAFC;">
-                    <div style="font-size:30px;">☁️</div>
+                    <div style="font-size:30px;">&#9729;</div>
                     <b style="color:#1E293B;">Cumulus</b><br>
                     <span style="font-size:12px;color:#64748B;">Menggumpal &amp; cuaca cerah</span>
                 </div>
                 <div style="flex:1;border:1px solid #E2E8F0;border-radius:8px;padding:16px;text-align:center;background:#F8FAFC;">
-                    <div style="font-size:30px;">🌫️</div>
+                    <div style="font-size:30px;">&#127787;</div>
                     <b style="color:#1E293B;">Stratus</b><br>
                     <span style="font-size:12px;color:#64748B;">Lapisan rendah, langit mendung</span>
                 </div>
                 <div style="flex:1;border:1px solid #E2E8F0;border-radius:8px;padding:16px;text-align:center;background:#F8FAFC;">
-                    <div style="font-size:30px;">🌤️</div>
+                    <div style="font-size:30px;">&#9925;</div>
                     <b style="color:#1E293B;">Cirrus</b><br>
                     <span style="font-size:12px;color:#64748B;">Serat tipis, ketinggian tinggi</span>
                 </div>
                 <div style="flex:1;border:1px solid #E2E8F0;border-radius:8px;padding:16px;text-align:center;background:#F8FAFC;">
-                    <div style="font-size:30px;">⛈️</div>
+                    <div style="font-size:30px;">&#9928;</div>
                     <b style="color:#1E293B;">Nimbus</b><br>
                     <span style="font-size:12px;color:#64748B;">Awan gelap, potensi hujan</span>
                 </div>
