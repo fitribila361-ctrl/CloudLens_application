@@ -276,7 +276,6 @@ st.markdown(
         background-color: #00A8E8 !important;
     }
 
-    /* Tombol upload putih terang */
     [data-testid="stFileUploader"] button,
     [data-testid="stFileUploader"] button span,
     [data-testid="stFileUploader"] button p,
@@ -347,7 +346,6 @@ st.markdown(
     .card-desc { font-size: 13px; color: #475569; }
     .card ul li { color: #475569 !important; }
 
-    /* Kartu Edukasi gaya SmartMoney */
     .edu-card {
         background: #F5F0FF;
         border-left: 8px solid #7C3AED;
@@ -724,4 +722,16 @@ elif page == "Edukasi":
         st.markdown(
             """
             1. Pilih menu **Fitur Klasifikasi**.
-            2. Unggah foto langit berformat JPG/PN
+            2. Unggah foto langit berformat JPG/PNG/WEBP dengan pencahayaan cukup.
+            3. Pastikan awan terlihat jelas dan tidak tertutup objek lain.
+            4. Lihat hasil prediksi, probabilitas kelas, serta saran aktivitas.
+            5. Ulangi dengan foto lain jika ingin membandingkan hasil.
+            """
+        )
+
+# ================= TENTANG =================
+elif page == "Tentang":
+    st.markdown(
+        """
+        <div class="top-banner">
+            <h2>Tentang Aplikasi</h
