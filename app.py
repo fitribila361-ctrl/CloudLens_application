@@ -167,11 +167,10 @@ bg64 = get_bg_base64()
 st.markdown(
     """
     <style>
-.stApp {
+    .stApp {
         background: #EEF4FB;
     }
 
-    /* Sidebar */
     section[data-testid="stSidebar"] {
         background: linear-gradient(180deg, #1E247A 0%, #171B5E 100%);
     }
@@ -186,7 +185,6 @@ st.markdown(
         color: #FFFFFF !important;
     }
 
-    /* Tombol navigasi sidebar */
     section[data-testid="stSidebar"] .stButton > button {
         background: #00A8E8 !important;
         color: #FFFFFF !important;
@@ -209,7 +207,6 @@ st.markdown(
         color: #FFFFFF !important;
     }
 
-    /* Banner atas */
     .top-banner {
         background: linear-gradient(90deg, #20267D 0%, #2B3A9E 100%);
         padding: 20px 26px;
@@ -230,7 +227,6 @@ st.markdown(
         color: #CBD5F5;
     }
 
-    /* Kartu */
     .card {
         background: #FFFFFF;
         border-radius: 10px;
@@ -258,7 +254,6 @@ st.markdown(
         font-weight: 600;
     }
 
-    /* ===== RESPONSIF HP & TABLET ===== */
     @media (max-width: 768px) {
         .block-container {
             padding-left: 0.8rem !important;
@@ -302,13 +297,16 @@ st.markdown(
         }
     }
 
-    /* ===== LAPTOP LEBAR ===== */
     @media (min-width: 1200px) {
         .block-container {
             max-width: 1180px !important;
             padding-top: 1.5rem !important;
         }
     }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
 
 if bg64:
     st.markdown(
@@ -361,6 +359,7 @@ with st.sidebar:
     for label, key in nav_buttons:
         if st.button(label, key=f"nav_{key}", use_container_width=True):
             st.session_state.page = key
+            st.rerun()
 
 page = st.session_state.page
 
@@ -368,7 +367,8 @@ page = st.session_state.page
 if page == "Beranda":
     st.markdown(
         """
-        <div style="max-width:780px;margin:40px auto;padding:36px;border-radius:12px;background:rgba(255,255,255,0.95);box-shadow:0 8px 28px rgba(0,0,0,0.22);">
+        <div style="max-width:780px;margin:40px auto;padding:36px;border-radius:12px;
+                    background:rgba(255,255,255,0.95);box-shadow:0 8px 28px rgba(0,0,0,0.22);">
             <h1 style="text-align:center;color:#1E247A;margin-bottom:4px;font-size:32px;">
                 Selamat Datang di <span style="color:#00A8E8;">CloudLens</span>
             </h1>
@@ -408,7 +408,6 @@ if page == "Beranda":
         """,
         unsafe_allow_html=True,
     )
-
     col1, col2, col3 = st.columns([1, 2, 1])
     with col2:
         if st.button("🚀 MULAI CEK AWAN SEKARANG", use_container_width=True):
