@@ -6,50 +6,176 @@ import streamlit as st
 import pandas as pd
 from torchvision import transforms, models
 from PIL import Image
+
+st.set_page_config(
+    page_title="CloudLens — Deteksi Jenis Awan & Edukasi Cuaca",
+    page_icon="☁️",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
+
+# ================= IDENTITAS AKADEMIK =================
+IDENTITAS = {
+    "nama": "Nabila Fitriyani",
+    "tugas": "Tugas Akhir Fisika A",
+    "dosen": [
+        "Dr. Selly Feranie, M.Si",
+        "Lathifa Nur Ramdhania, M.Sc",
+    ],
+    "kampus": "Universitas Pendidikan Indonesia",
+    "prodi": "Prodi Fisika — FPMIPA",
+    "tahun": "Tahun Akademik 2025/2026",
+}
+
+# ================= INFO 4 AWAN =================
+INFO_CUACA = {
+    "Cumulus": {
+        "judul": "Cumulus",
+        "sub": "Menggumpal & cuaca cerah",
+        "warna": "#00A8E8",
+        "bentuk": "Menggumpal seperti kapas atau kembang kol dengan dasar relatif rata dan tepi yang jelas.",
+        "cuaca": "Umumnya menandakan cuaca cerah hingga berawan ringan yang cukup bersahabat.",
+        "saran": "Cukup nyaman untuk beraktivitas di luar maupun menjemur pakaian. Tetap perhatikan bila awan menebal dan menggelap.",
+        "ketinggian": "< 2 km (rendah)",
+        "potensi_hujan": "Rendah",
+        "intensitas": 20,
+    },
+    "Stratus": {
+        "judul": "Stratus",
+        "sub": "Lapisan rendah, langit mendung",
+        "warna": "#7B8794",
+        "bentuk": "Berlapis mendatar dan merata seperti kabut tinggi sehingga langit tampak abu-abu mendung.",
+        "cuaca": "Menandakan langit mendung berlapis yang berpotensi membawa gerimis atau hujan ringan.",
+        "saran": "Sebaiknya bawa payung atau jas hujan ringan saat keluar rumah serta perhatikan barang di luar.",
+        "ketinggian": "0,5–2 km (rendah–sedang)",
+        "potensi_hujan": "Gerimis / hujan ringan",
+        "intensitas": 65,
+    },
+    "Cirrus": {
+        "judul": "Cirrus",
+        "sub": "Serat tipis, ketinggian tinggi",
+        "warna": "#4A90E2",
+        "bentuk": "Tipis dan berserat halus seperti sapuan kuas atau ekor kuda di langit cerah.",
+        "cuaca": "Menunjukkan awan tipis tinggi; cuaca saat ini umumnya masih cerah, namun bisa menjadi tanda awal perubahan cuaca.",
+        "saran": "Aktivitas luar ruang masih dapat berjalan normal, tetapi pantau kondisi langit jika awan mulai menebal.",
+        "ketinggian": "6–12 km (tinggi)",
+        "potensi_hujan": "Tidak langsung",
+        "intensitas": 30,
+    },
+    "Nimbus": {
+        "judul": "Nimbus",
+        "sub": "Awan gelap, potensi hujan",
+        "warna": "#D9534F",
+        "bentuk": "Gelap, kelabu pekat, tebal, atau menjulang tinggi dengan dasar yang tampak berat.",
+        "cuaca": "Berkaitan dengan awan gelap tebal atau menjulang yang berpotensi memicu hujan lebat, petir, atau angin kencang.",
+        "saran": "Tingkatkan kewaspadaan, amankan barang di luar ruangan, dan tunda aktivitas luar yang belum mendesak.",
+        "ketinggian": "0,5–12 km (menjulang)",
+        "potensi_hujan": "Tinggi (lebat, petir, angin)",
+        "intensitas": 95,
+    },
+}
+
+# ================= STATISTIK DATA & CUACA INDONESIA =================
+STATISTIK_DATASET = {
+    "total_gambar": 1000,
+    "jumlah_kelas": 4,
+    "distribusi": {"Cumulus": 250, "Cirrus": 250, "Stratus": 250, "Nimbus": 250},
+    "split": {"Train": 700, "Validation": 150, "Test": 150},
+    "arsitektur": "ResNet18 (pretrained ImageNet)",
+    "input_size": "224 × 224 × 3",
+    "epoch": 30,
+    "batch_size": 16,
+    "optimizer": "AdamW",
+    "loss": "CrossEntropyLoss + label smoothing",
+}
+
+POTENSI_CUACA_ID = pd.DataFrame({
+    "Parameter": [
+        "Suhu siang rata-rata",
+        "Kelembapan udara",
+        "Musim hujan",
+        "Musim kemarau",
+        "Potensi badai sore",
+        "Potensi gerimis pagi",
+    ],
+    "Indonesia": [
+        "28–34 °C",
+        "70–90 %",
+        "Nov–Mar (angin barat)",
+        "Apr–Okt (angin timur)",
+        "Tinggi (Nimbus)",
+        "Sedang (Stratus)",
+    ],
+    "Keterkaitan Awan": [
+        "Cumulus, Cirrus",
+        "Stratus, Nimbus",
+        "Nimbus, Stratus",
+        "Cumulus, Cirrus",
+        "Nimbus",
+        "Stratus",
+    ],
+})
+
+# ================= LOAD MODEL =================
+@st.cache_resource
+def load_model():
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    ckpt = torch.load("cloudlens_export_fp16.pth", map_location=device)
+    classes = ckpt["classes"]
+    model = models.resnet18(weights=None)
+    model.fc = nn.Sequential(
+        nn.Dropout(0.4),
+        nn.Linear(model.fc.in_features, len(classes)),
+    )
+    state = {
+        k: (v.float() if v.is_floating_point() else v)
+        for k, v in ckpt["model_state"].items()
+    }
+    model.load_state_dict(state)
+    model = model.to(device)
+    model.eval()
+    return model, classes, device, ckpt.get("img_size", 224)
+
+@st.cache_resource
+def get_transform(img_size):
+    return transforms.Compose([
+        transforms.Resize((img_size, img_size)),
+        transforms.ToTensor(),
+        transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225]),
+    ])
+
+def predict(model, tensor, device):
+    with torch.no_grad():
+        out1 = model(tensor)
+        out2 = model(torch.flip(tensor, dims=[3]))
+        probs = torch.softmax((out1 + out2) / 2, dim=1)[0]
+    return probs.cpu().numpy()
+
+model, classes, device, img_size = load_model()
+tf = get_transform(img_size)
+
+# ================= BACKGROUND & CSS =================
+def get_bg_base64():
+    for name in ["background.jpg", "background.jpeg", "background.png"]:
+        if os.path.exists(name):
+            with open(name, "rb") as f:
+                return base64.b64encode(f.read()).decode()
+    return ""
+
+bg64 = get_bg_base64()
+
 st.markdown(
     """
     <style>
-    /* Background utama */
     .stApp {
         background: #EEF4FB;
     }
-
-    /* Sidebar biru gelap */
     section[data-testid="stSidebar"] {
         background: linear-gradient(180deg, #1E247A 0%, #171B5E 100%);
     }
-
-    /* Teks umum di sidebar jadi putih, KECUALI tombol */
-    section[data-testid="stSidebar"] p,
-    section[data-testid="stSidebar"] h1,
-    section[data-testid="stSidebar"] h2,
-    section[data-testid="stSidebar"] h3,
-    section[data-testid="stSidebar"] h4,
-    section[data-testid="stSidebar"] span,
-    section[data-testid="stSidebar"] li {
+    section[data-testid="stSidebar"] * {
         color: #FFFFFF !important;
     }
-
-    /* Tombol navigasi di sidebar */
-    section[data-testid="stSidebar"] .stButton > button {
-        background: #00A8E8 !important;
-        color: #FFFFFF !important;
-        border: none !important;
-        border-radius: 8px !important;
-        font-weight: 600 !important;
-        padding: 10px 12px !important;
-        text-align: center !important;
-    }
-    section[data-testid="stSidebar"] .stButton > button:hover {
-        background: #0284C7 !important;
-        color: #FFFFFF !important;
-    }
-    section[data-testid="stSidebar"] .stButton > button p {
-        color: #FFFFFF !important;
-        font-weight: 600 !important;
-    }
-
-    /* Banner atas */
     .top-banner {
         background: linear-gradient(90deg, #20267D 0%, #2B3A9E 100%);
         padding: 20px 26px;
@@ -60,7 +186,6 @@ st.markdown(
     .top-banner h2 { margin: 0; font-size: 24px; color: #FFFFFF; }
     .top-banner p { margin: 4px 0 0 0; font-size: 13px; color: #CBD5F5; }
 
-    /* Kartu umum */
     .card {
         background: #FFFFFF;
         border-radius: 10px;
@@ -72,7 +197,16 @@ st.markdown(
     .card-title { font-weight: 700; font-size: 15px; margin-bottom: 6px; color: #1E293B; }
     .card-desc { font-size: 13px; color: #475569; }
 
-    /* Tombol umum di konten utama */
+    .icon-box {
+        width: 42px;
+        height: 42px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        margin-bottom: 10px;
+    }
     .stButton > button {
         width: 100%;
         border-radius: 6px;
@@ -82,3 +216,304 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+
+if bg64:
+    st.markdown(
+        f"""
+        <style>
+        .stApp {{
+            background-image: url("data:image/jpeg;base64,{bg64}");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }}
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
+# ================= SESSION STATE NAVIGASI =================
+if "page" not in st.session_state:
+    st.session_state.page = "Beranda"
+
+# ================= SIDEBAR =================
+with st.sidebar:
+    st.markdown("## ☁️ CloudLens")
+    st.markdown(
+        """
+        Asisten digital berbasis CNN untuk klasifikasi jenis awan dan perkiraan
+        cuaca secara cepat dan informatif.
+        """
+    )
+    st.markdown("---")
+    st.markdown("#### Informasi Akademik")
+    st.markdown(f"📘 {IDENTITAS['tugas']}")
+    st.markdown("🎓 Dosen:")
+    for d in IDENTITAS["dosen"]:
+        st.markdown(f"&nbsp;&nbsp;&nbsp;{d}")
+    st.markdown(f"🏛️ {IDENTITAS['kampus']}")
+    st.markdown(f"🔬 {IDENTITAS['prodi']}")
+    st.markdown(f"📅 {IDENTITAS['tahun']}")
+    st.markdown(f"👤 Dibuat oleh: {IDENTITAS['nama']}")
+    st.markdown("---")
+    st.markdown("#### Navigasi")
+
+    nav_buttons = [
+        ("🏠 Beranda", "Beranda"),
+        ("✨ Fitur Klasifikasi", "Fitur Klasifikasi"),
+        ("📊 Statistik Data", "Statistik Data"),
+        ("💡 Edukasi & Panduan", "Edukasi"),
+        ("ℹ️ Tentang", "Tentang"),
+    ]
+    for label, key in nav_buttons:
+        if st.button(label, key=f"nav_{key}", use_container_width=True):
+            st.session_state.page = key
+
+page = st.session_state.page
+
+# ================= BERANDA =================
+if page == "Beranda":
+    st.markdown(
+        f"""
+        <div style="max-width:780px;margin:40px auto;padding:36px;border-radius:12px;
+                    background:rgba(255,255,255,0.95);box-shadow:0 8px 28px rgba(0,0,0,0.22);">
+            <h1 style="text-align:center;color:#1E247A;margin-bottom:4px;font-size:32px;">
+                Selamat Datang di <span style="color:#00A8E8;">CloudLens</span>
+            </h1>
+            <p style="text-align:center;font-weight:700;margin-top:0;color:#1E293B;">
+                Kenali, Pelajari, dan Pahami Langit: Panduan Cerdas Jenis Awan &amp; Cuaca.
+            </p>
+            <p style="text-align:center;color:#475569;font-size:14px;">
+                Jelajahi kondisi langit bersama CloudLens. Unggah foto awan untuk mendapatkan klasifikasi
+                otomatis berbasis kecerdasan buatan beserta gambaran cuaca dan saran aktivitas.
+            </p>
+            <div style="display:flex;gap:12px;margin:24px 0;">
+                <div style="flex:1;border:1px solid #E2E8F0;border-radius:8px;padding:16px;text-align:center;background:#F8FAFC;">
+                    <div style="font-size:30px;">☁️</div>
+                    <b style="color:#1E293B;">Cumulus</b><br>
+                    <span style="font-size:12px;color:#64748B;">Menggumpal &amp; cuaca cerah</span>
+                </div>
+                <div style="flex:1;border:1px solid #E2E8F0;border-radius:8px;padding:16px;text-align:center;background:#F8FAFC;">
+                    <div style="font-size:30px;">🌫️</div>
+                    <b style="color:#1E293B;">Stratus</b><br>
+                    <span style="font-size:12px;color:#64748B;">Lapisan rendah, langit mendung</span>
+                </div>
+                <div style="flex:1;border:1px solid #E2E8F0;border-radius:8px;padding:16px;text-align:center;background:#F8FAFC;">
+                    <div style="font-size:30px;">🌤️</div>
+                    <b style="color:#1E293B;">Cirrus</b><br>
+                    <span style="font-size:12px;color:#64748B;">Serat tipis, ketinggian tinggi</span>
+                </div>
+                <div style="flex:1;border:1px solid #E2E8F0;border-radius:8px;padding:16px;text-align:center;background:#F8FAFC;">
+                    <div style="font-size:30px;">⛈️</div>
+                    <b style="color:#1E293B;">Nimbus</b><br>
+                    <span style="font-size:12px;color:#64748B;">Awan gelap, potensi hujan</span>
+                </div>
+            </div>
+            <p style="text-align:center;color:#94A3B8;font-size:12px;margin-bottom:0;">
+                Kategori: 4 Kelas Utama (Cumulus, Stratus, Cirrus, Nimbus)
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    col1, col2, col3 = st.columns([1, 2, 1])
+    with col2:
+        if st.button("🚀 MULAI CEK AWAN SEKARANG", use_container_width=True):
+            st.session_state.page = "Fitur Klasifikasi"
+            st.rerun()
+
+# ================= FITUR KLASIFIKASI =================
+elif page == "Fitur Klasifikasi":
+    st.markdown(
+        """
+        <div class="top-banner">
+            <h2>Fitur Klasifikasi Awan</h2>
+            <p>Unggah foto awan untuk melihat hasil deteksi, probabilitas, cuaca, dan saran aktivitas</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    uploaded = st.file_uploader("Pilih gambar awan", type=["jpg", "jpeg", "png", "webp"])
+
+    col_left, col_right = st.columns(2)
+
+    with col_left:
+        st.markdown("#### Pratinjau Gambar & Probabilitas Kelas")
+        if uploaded is not None:
+            img = Image.open(uploaded).convert("RGB")
+            st.image(img, caption=f"File: {uploaded.name}", use_container_width=True)
+            tensor = tf(img).unsqueeze(0).to(device)
+            probs = predict(model, tensor, device)
+            st.session_state["last_pred"] = (uploaded.name, probs.copy())
+        else:
+            st.info("Belum ada gambar dipilih. Klik 'Pilih Gambar Awan' di atas.")
+
+        st.markdown("#### Probabilitas per Kelas")
+        if "last_pred" in st.session_state:
+            _, probs = st.session_state["last_pred"]
+            for cls, p in zip(classes, probs):
+                st.progress(float(p), text=f"{cls}: {p*100:.2f}%")
+        else:
+            for cls in classes:
+                st.progress(0.0, text=f"{cls}: 0.00%")
+
+    with col_right:
+        st.markdown("#### Hasil Klasifikasi")
+        if "last_pred" in st.session_state:
+            fname, probs = st.session_state["last_pred"]
+            idx = int(probs.argmax())
+            conf = float(probs[idx]) * 100
+            label = classes[idx]
+            d = INFO_CUACA[label]
+
+            st.markdown(
+                f"<div style='padding:16px;border-radius:8px;background:{d['warna']}22;"
+                f"border-left:6px solid {d['warna']};margin-bottom:12px;'>"
+                f"<h3 style='margin:0;color:{d['warna']};'>{label.upper()}</h3>"
+                f"</div>",
+                unsafe_allow_html=True,
+            )
+            st.markdown(f"**Tingkat Keyakinan:** <span style='color:#00A8E8;'>{conf:.2f}%</span>", unsafe_allow_html=True)
+            st.markdown("#### Gambaran Cuaca")
+            st.info(d["cuaca"])
+            st.markdown("#### Saran Aktivitas")
+            st.success(d["saran"])
+        else:
+            st.markdown(
+                "<div style='padding:14px;border-radius:8px;background:#E2E8F0;'>Menunggu gambar...</div>",
+                unsafe_allow_html=True,
+            )
+            st.markdown("**Tingkat Keyakinan:** -")
+            st.markdown("#### Gambaran Cuaca")
+            st.info("Gambaran cuaca akan muncul setelah memilih gambar.")
+            st.markdown("#### Saran Aktivitas")
+            st.info("Saran aktivitas akan muncul setelah prediksi.")
+
+        st.caption("Catatan: Gambaran awal berbasis visual awan, bukan pengganti prakiraan cuaca resmi.")
+
+# ================= STATISTIK DATA =================
+elif page == "Statistik Data":
+    st.markdown(
+        """
+        <div class="top-banner">
+            <h2>Statistik Data & Cuaca Indonesia</h2>
+            <p>Distribusi dataset awal, pembagian data, karakteristik awan, dan parameter cuaca tropis Indonesia</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Total Gambar", STATISTIK_DATASET["total_gambar"])
+    c2.metric("Jumlah Kelas", STATISTIK_DATASET["jumlah_kelas"])
+    c3.metric("Input Size", STATISTIK_DATASET["input_size"])
+    c4.metric("Arsitektur", "ResNet18")
+
+    col_a, col_b = st.columns(2)
+    with col_a:
+        st.markdown("#### Distribusi Dataset Awal")
+        df_dist = pd.DataFrame({
+            "Kelas": list(STATISTIK_DATASET["distribusi"].keys()),
+            "Jumlah": list(STATISTIK_DATASET["distribusi"].values()),
+        })
+        st.bar_chart(df_dist.set_index("Kelas"))
+    with col_b:
+        st.markdown("#### Pembagian Data (Train / Val / Test)")
+        st.bar_chart(pd.DataFrame(STATISTIK_DATASET["split"], index=["Jumlah"]).T)
+
+    st.markdown("#### Intensitas Potensi Hujan Tiap Jenis Awan")
+    df_int = pd.DataFrame([
+        {"Awan": k, "Intensitas": v["intensitas"]} for k, v in INFO_CUACA.items()
+    ])
+    st.bar_chart(df_int.set_index("Awan"))
+
+    st.markdown("#### Parameter Cuaca Tropis Indonesia")
+    st.table(POTENSI_CUACA_ID)
+
+    st.info(
+        "Indonesia memiliki dua musim utama: hujan (Nov–Mar, angin barat) dan kemarau "
+        "(Apr–Okt, angin timur). Nimbus dan Stratus mendominasi musim hujan, sedangkan "
+        "Cumulus dan Cirrus lebih umum saat kemarau."
+    )
+
+# ================= EDUKASI & PANDUAN =================
+elif page == "Edukasi":
+    st.markdown(
+        """
+        <div class="top-banner">
+            <h2>Edukasi Awan &amp; Panduan Cepat</h2>
+            <p>Kenali ciri visual, cuaca, dan saran aktivitas 4 jenis awan utama serta panduan menguji foto</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    tab_edu, tab_pan = st.tabs(["☁️ Edukasi Awan", "📘 Panduan Cepat"])
+
+    with tab_edu:
+        c1, c2 = st.columns(2)
+        items = list(INFO_CUACA.items())
+        for i, (cname, d) in enumerate(items):
+            target = c1 if i % 2 == 0 else c2
+            with target:
+                st.markdown(
+                    f"""
+                    <div class="card">
+                        <div class="card-title" style="color:{d['warna']};">{d['judul']}</div>
+                        <div class="card-desc" style="margin-bottom:8px;">{d['sub']}</div>
+                        <ul style="font-size:13px;color:#475569;padding-left:18px;">
+                            <li><b>Bentuk:</b> {d['bentuk']}</li>
+                            <li><b>Cuaca:</b> {d['cuaca']}</li>
+                            <li><b>Saran:</b> {d['saran']}</li>
+                        </ul>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+
+    with tab_pan:
+        st.markdown(
+            """
+            1. Pilih menu **Fitur Klasifikasi**.
+            2. Unggah foto langit berformat JPG/PNG/WEBP dengan pencahayaan cukup.
+            3. Pastikan awan terlihat jelas dan tidak tertutup objek lain.
+            4. Lihat hasil prediksi, probabilitas kelas, serta saran aktivitas.
+            5. Ulangi dengan foto lain jika ingin membandingkan hasil.
+            """
+        )
+
+# ================= TENTANG =================
+elif page == "Tentang":
+    st.markdown(
+        """
+        <div class="top-banner">
+            <h2>Tentang Aplikasi</h2>
+            <p>Informasi proyek dan identitas pengembang CloudLens</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    st.markdown(
+        f"""
+        <div class="card" style="padding:28px;">
+            <h2 style="color:#1E293B;">Tentang CloudLens</h2>
+            <p style="color:#475569;font-size:14px;line-height:1.6;">
+                CloudLens adalah proyek Tugas Akhir untuk mata kuliah Algoritma dan Pemrograman (Fisika A)
+                di Universitas Pendidikan Indonesia. Aplikasi ini dikembangkan untuk membantu siapa saja
+                seperti pelajar, petani, atau warga yang membutuhkan informasi mengenai perkiraan cuaca
+                dengan mengenali jenis awan hanya dari foto. Aplikasi ini mengklasifikasikan citra awan ke
+                dalam empat kelas utama, yaitu: Cumulus, Stratus, Cirrus, dan Nimbus. Hasilnya dapat
+                menampilkan gambaran cuaca, serta saran aktivitas. Proyek ini dikembangkan oleh
+                <b>{IDENTITAS['nama']}</b> ({IDENTITAS['prodi']}, {IDENTITAS['kampus']}, {IDENTITAS['tahun']})
+                di bawah bimbingan Ibu {IDENTITAS['dosen'][0]} dan Ibu {IDENTITAS['dosen'][1]}.
+            </p>
+            <hr style="border:none;border-top:1px solid #E2E8F0;margin:20px 0;">
+            <p style="color:#94A3B8;font-size:12px;">
+                © 2026 CloudLens. Dibuat oleh {IDENTITAS['nama']}.<br>All Rights Reserved.
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
