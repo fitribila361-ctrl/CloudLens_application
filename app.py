@@ -263,7 +263,6 @@ st.markdown(
         color: #1E293B !important;
     }
 
-    /* Perbaikan warna teks tab Edukasi & Panduan */
     .stTabs [data-baseweb="tab"] p,
     .stTabs [data-baseweb="tab"] span {
         color: #1E293B !important;
@@ -706,4 +705,10 @@ elif page == "Tentang":
                 di bawah bimbingan Ibu {IDENTITAS['dosen'][0]} dan Ibu {IDENTITAS['dosen'][1]}.
             </p>
             <hr style="border:none;border-top:1px solid #E2E8F0;margin:20px 0;">
-            <p style="color
+            <p style="color:#94A3B8;font-size:12px;">
+                © 2026 CloudLens. Dibuat oleh {IDENTITAS['nama']}.<br>All Rights Reserved.
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
