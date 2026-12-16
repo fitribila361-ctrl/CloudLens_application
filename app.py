@@ -367,7 +367,7 @@ page = st.session_state.page
 # ================= BERANDA =================
 if page == "Beranda":
     st.markdown(
-        f"""
+        """
         <div style="max-width:780px;margin:40px auto;padding:36px;border-radius:12px;
                     background:rgba(255,255,255,0.95);box-shadow:0 8px 28px rgba(0,0,0,0.22);">
             <h1 style="text-align:center;color:#1E247A;margin-bottom:4px;font-size:32px;">
