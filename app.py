@@ -276,6 +276,21 @@ st.markdown(
         background-color: #00A8E8 !important;
     }
 
+    /* Tombol upload putih terang */
+    [data-testid="stFileUploader"] button,
+    [data-testid="stFileUploader"] button span,
+    [data-testid="stFileUploader"] button p,
+    [data-testid="stFileUploaderDropzone"] button,
+    [data-testid="stFileUploaderDropzone"] button span {
+        color: #FFFFFF !important;
+        font-weight: 600 !important;
+    }
+    [data-testid="stFileUploader"] button,
+    [data-testid="stFileUploaderDropzone"] button {
+        border: 1px solid #FFFFFF !important;
+        background: rgba(255,255,255,0.12) !important;
+    }
+
     section[data-testid="stSidebar"] {
         background: linear-gradient(180deg, #1E247A 0%, #171B5E 100%);
     }
@@ -332,6 +347,28 @@ st.markdown(
     .card-desc { font-size: 13px; color: #475569; }
     .card ul li { color: #475569 !important; }
 
+    /* Kartu Edukasi gaya SmartMoney */
+    .edu-card {
+        background: #F5F0FF;
+        border-left: 8px solid #7C3AED;
+        border-radius: 12px;
+        padding: 22px 24px;
+        margin-bottom: 16px;
+        box-shadow: 0 4px 12px rgba(124,58,237,0.08);
+    }
+    .edu-card h2 {
+        color: #6D28D9 !important;
+        margin: 0 0 10px 0;
+        font-size: 24px;
+    }
+    .edu-card p {
+        color: #1E293B !important;
+        font-size: 15px;
+        line-height: 1.6;
+        margin: 8px 0;
+    }
+    .edu-card b { color: #1E293B !important; }
+
     .stButton > button {
         width: 100%;
         border-radius: 6px;
@@ -348,6 +385,8 @@ st.markdown(
         .top-banner h2 { font-size: 18px !important; }
         .top-banner p { font-size: 12px !important; }
         .card { padding: 12px !important; }
+        .edu-card { padding: 14px !important; }
+        .edu-card h2 { font-size: 18px !important; }
         section[data-testid="stSidebar"] .stButton > button {
             font-size: 13px !important;
             padding: 8px 10px !important;
@@ -647,68 +686,42 @@ elif page == "Edukasi":
     tab_edu, tab_pan = st.tabs(["☁️ Edukasi Awan", "📘 Panduan Cepat"])
 
     with tab_edu:
-        c1, c2 = st.columns(2)
-        items = list(INFO_CUACA.items())
-        for i, (cname, d) in enumerate(items):
-            target = c1 if i % 2 == 0 else c2
-            with target:
-                st.markdown(
-                    f"""
-                    <div class="card">
-                        <div class="card-title" style="color:{d['warna']};">{d['judul']}</div>
-                        <div class="card-desc" style="margin-bottom:8px;">{d['sub']}</div>
-                        <ul style="font-size:13px;color:#475569;padding-left:18px;">
-                            <li><b>Bentuk:</b> {d['bentuk']}</li>
-                            <li><b>Cuaca:</b> {d['cuaca']}</li>
-                            <li><b>Saran:</b> {d['saran']}</li>
-                        </ul>
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
+        pilihan = st.selectbox(
+            "Pilih Jenis Awan untuk melihat info & saran:",
+            list(INFO_CUACA.keys())
+        )
+        d = INFO_CUACA[pilihan]
+
+        st.markdown(
+            f"""
+            <div class="edu-card">
+                <h2>{d['judul']}</h2>
+                <p><b>Deskripsi:</b> {d['bentuk']}</p>
+                <p><b>Ketinggian:</b> {d['ketinggian']}</p>
+                <p><b>Potensi Hujan:</b> {d['potensi_hujan']}</p>
+                <p><b>Cuaca:</b> {d['cuaca']}</p>
+                <p><b>Saran Aktivitas:</b> {d['saran']}</p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+        st.markdown("#### Semua Jenis Awan")
+        for cname, dd in INFO_CUACA.items():
+            st.markdown(
+                f"""
+                <div class="edu-card">
+                    <h2>{dd['judul']} — {dd['sub']}</h2>
+                    <p><b>Deskripsi:</b> {dd['bentuk']}</p>
+                    <p><b>Cuaca:</b> {dd['cuaca']}</p>
+                    <p><b>Saran:</b> {dd['saran']}</p>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
 
     with tab_pan:
         st.markdown(
             """
             1. Pilih menu **Fitur Klasifikasi**.
-            2. Unggah foto langit berformat JPG/PNG/WEBP dengan pencahayaan cukup.
-            3. Pastikan awan terlihat jelas dan tidak tertutup objek lain.
-            4. Lihat hasil prediksi, probabilitas kelas, serta saran aktivitas.
-            5. Ulangi dengan foto lain jika ingin membandingkan hasil.
-            """
-        )
-
-# ================= TENTANG =================
-elif page == "Tentang":
-    st.markdown(
-        """
-        <div class="top-banner">
-            <h2>Tentang Aplikasi</h2>
-            <p>Informasi proyek dan identitas pengembang CloudLens</p>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-    st.markdown(
-        f"""
-        <div class="card" style="padding:28px;">
-            <h2 style="color:#1E293B;">Tentang CloudLens</h2>
-            <p style="color:#475569;font-size:14px;line-height:1.6;">
-                CloudLens adalah proyek Tugas Akhir untuk mata kuliah Algoritma dan Pemrograman (Fisika A)
-                di Universitas Pendidikan Indonesia. Aplikasi ini dikembangkan untuk membantu siapa saja
-                seperti pelajar, petani, atau warga yang membutuhkan informasi mengenai perkiraan cuaca
-                dengan mengenali jenis awan hanya dari foto. Aplikasi ini mengklasifikasikan citra awan ke
-                dalam empat kelas utama, yaitu: Cumulus, Stratus, Cirrus, dan Nimbus. Hasilnya dapat
-                menampilkan gambaran cuaca, serta saran aktivitas. Proyek ini dikembangkan oleh
-                <b>{IDENTITAS['nama']}</b> (NIM: {IDENTITAS['nim']}, {IDENTITAS['prodi']}, {IDENTITAS['kampus']}, {IDENTITAS['tahun']})
-                di bawah bimbingan Ibu {IDENTITAS['dosen'][0]} dan Ibu {IDENTITAS['dosen'][1]}.
-            </p>
-            <hr style="border:none;border-top:1px solid #E2E8F0;margin:20px 0;">
-            <p style="color:#94A3B8;font-size:12px;">
-                © 2026 CloudLens. Dibuat oleh {IDENTITAS['nama']}.<br>All Rights Reserved.
-            </p>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+            2. Unggah foto langit berformat JPG/PN
