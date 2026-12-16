@@ -241,7 +241,7 @@ st.markdown(
 
     .main p, .main h1, .main h2, .main h3, .main h4,
     .main label, .main span, .main div {
-        color: #1E293B;
+        color: #1E293B !important;
     }
 
     [data-testid="stMetricLabel"] {
@@ -261,6 +261,20 @@ st.markdown(
     }
     tbody tr td {
         color: #1E293B !important;
+    }
+
+    /* Perbaikan warna teks tab Edukasi & Panduan */
+    .stTabs [data-baseweb="tab"] p,
+    .stTabs [data-baseweb="tab"] span {
+        color: #1E293B !important;
+        font-weight: 600 !important;
+    }
+    .stTabs [aria-selected="true"] p,
+    .stTabs [aria-selected="true"] span {
+        color: #00A8E8 !important;
+    }
+    .stTabs [data-baseweb="tab-highlight"] {
+        background-color: #00A8E8 !important;
     }
 
     section[data-testid="stSidebar"] {
@@ -317,6 +331,7 @@ st.markdown(
     }
     .card-title { font-weight: 700; font-size: 15px; margin-bottom: 6px; color: #1E293B; }
     .card-desc { font-size: 13px; color: #475569; }
+    .card ul li { color: #475569 !important; }
 
     .stButton > button {
         width: 100%;
@@ -604,7 +619,13 @@ elif page == "Statistik Data":
     st.table(WILAYAH_INDONESIA)
 
     st.markdown("#### Tren Suhu & Curah Hujan Tahunan Indonesia")
-    st.line_chart(TREN_TAHUNAN.set_index("Tahun"), height=280)
+    col_t1, col_t2 = st.columns(2)
+    with col_t1:
+        st.markdown("##### Suhu Rata-rata (°C)")
+        st.line_chart(TREN_TAHUNAN.set_index("Tahun")[["Suhu (°C)"]], height=260)
+    with col_t2:
+        st.markdown("##### Curah Hujan (mm)")
+        st.line_chart(TREN_TAHUNAN.set_index("Tahun")[["Curah Hujan (mm)"]], height=260)
 
     st.info(
         "Indonesia memiliki dua musim utama: hujan (Nov–Mar, angin barat) dan kemarau "
@@ -685,10 +706,4 @@ elif page == "Tentang":
                 di bawah bimbingan Ibu {IDENTITAS['dosen'][0]} dan Ibu {IDENTITAS['dosen'][1]}.
             </p>
             <hr style="border:none;border-top:1px solid #E2E8F0;margin:20px 0;">
-            <p style="color:#94A3B8;font-size:12px;">
-                © 2026 CloudLens. Dibuat oleh {IDENTITAS['nama']}.<br>All Rights Reserved.
-            </p>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+            <p style="color
