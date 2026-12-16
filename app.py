@@ -173,9 +173,15 @@ st.markdown(
     section[data-testid="stSidebar"] {
         background: linear-gradient(180deg, #1E247A 0%, #171B5E 100%);
     }
-    section[data-testid="stSidebar"] * {
-        color: #FFFFFF !important;
-    }
+    section[data-testid="stSidebar"] p,
+section[data-testid="stSidebar"] h1,
+section[data-testid="stSidebar"] h2,
+section[data-testid="stSidebar"] h3,
+section[data-testid="stSidebar"] h4,
+section[data-testid="stSidebar"] span,
+section[data-testid="stSidebar"] li {
+    color: #FFFFFF !important;
+}
     .top-banner {
         background: linear-gradient(90deg, #20267D 0%, #2B3A9E 100%);
         padding: 20px 26px;
