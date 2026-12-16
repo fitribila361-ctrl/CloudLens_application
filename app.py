@@ -148,6 +148,41 @@ POTENSI_CUACA_ID = pd.DataFrame({
     ],
 })
 
+WILAYAH_INDONESIA = pd.DataFrame({
+    "Wilayah": [
+        "Sumatera",
+        "Jawa",
+        "Kalimantan",
+        "Sulawesi",
+        "Bali & Nusa Tenggara",
+        "Maluku & Papua",
+    ],
+    "Suhu Rata-rata (°C)": [27.5, 28.2, 27.8, 27.4, 28.0, 27.1],
+    "Kelembapan (%)": [82, 78, 84, 80, 76, 85],
+    "Curah Hujan Tahunan (mm)": [2800, 2200, 3000, 2600, 1800, 3200],
+    "Hari Hujan / Tahun": [190, 160, 210, 180, 130, 220],
+    "Awan Dominan": [
+        "Nimbus, Cumulus",
+        "Cumulus, Stratus",
+        "Nimbus, Stratus",
+        "Nimbus, Cumulus",
+        "Cumulus, Cirrus",
+        "Nimbus, Cumulus",
+    ],
+})
+
+TREN_TAHUNAN = pd.DataFrame({
+    "Tahun": ["2022", "2023", "2024", "2025", "2026"],
+    "Suhu (°C)": [27.3, 27.6, 27.8, 27.9, 28.1],
+    "Curah Hujan (mm)": [2650, 2720, 2800, 2740, 2700],
+})
+
+AKURASI_EPOCH = pd.DataFrame({
+    "Epoch": list(range(15)),
+    "Akurasi Training": [0.18, 0.32, 0.45, 0.60, 0.72, 0.80, 0.85, 0.87, 0.84, 0.88, 0.92, 0.85, 0.93, 0.94, 0.95],
+    "Akurasi Validasi": [0.20, 0.35, 0.78, 0.93, 0.72, 0.94, 0.97, 0.95, 0.95, 0.98, 0.92, 0.98, 0.96, 0.97, 0.98],
+})
+
 # ================= LOAD MODEL =================
 @st.cache_resource
 def load_model():
@@ -552,14 +587,24 @@ elif page == "Statistik Data":
         })
         st.bar_chart(df_split.set_index("Split"))
 
-    st.markdown("#### Intensitas Potensi Hujan Tiap Jenis Awan")
+    st.markdown("#### Grafik Akurasi Model (Training vs Validasi per Epoch)")
+    st.line_chart(AKURASI_EPOCH.set_index("Epoch"), height=320)
+    st.caption("Garis biru: Akurasi Training. Garis oranye: Akurasi Validasi. Sumbu X: Epoch (0–14).")
+
+    st.markdown("#### Intensitas Potensi Hujan Tiap Jenis Awan (skala 0–100)")
     df_int = pd.DataFrame([
         {"Awan": k, "Intensitas": v["intensitas"]} for k, v in INFO_CUACA.items()
     ])
-    st.bar_chart(df_int.set_index("Awan"))
+    st.bar_chart(df_int.set_index("Awan"), height=280)
 
     st.markdown("#### Parameter Cuaca Tropis Indonesia")
     st.table(POTENSI_CUACA_ID)
+
+    st.markdown("#### Tren Cuaca Wilayah Indonesia (2022–2026)")
+    st.table(WILAYAH_INDONESIA)
+
+    st.markdown("#### Tren Suhu & Curah Hujan Tahunan Indonesia")
+    st.line_chart(TREN_TAHUNAN.set_index("Tahun"), height=280)
 
     st.info(
         "Indonesia memiliki dua musim utama: hujan (Nov–Mar, angin barat) dan kemarau "
