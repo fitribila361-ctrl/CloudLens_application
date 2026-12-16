@@ -17,6 +17,7 @@ st.set_page_config(
 # ================= IDENTITAS AKADEMIK =================
 IDENTITAS = {
     "nama": "Nabila Fitriyani",
+    "nim": "2606763",
     "tugas": "Tugas Akhir Fisika A",
     "dosen": [
         "Dr. Selly Feranie, M.Si",
@@ -24,7 +25,7 @@ IDENTITAS = {
     ],
     "kampus": "Universitas Pendidikan Indonesia",
     "prodi": "Prodi Fisika — FPMIPA",
-    "tahun": "Tahun Akademik 2025/2026",
+    "tahun": "Tahun Akademik 2026/2027",
 }
 
 # ================= INFO 4 AWAN =================
@@ -169,12 +170,40 @@ st.markdown(
     <style>
     .stApp {
         background: #EEF4FB;
+        color: #1E293B;
     }
 
+    /* Konten utama selalu teks gelap agar terbaca di atas latar terang */
+    .main p, .main h1, .main h2, .main h3, .main h4,
+    .main label, .main span, .main div {
+        color: #1E293B;
+    }
+
+    /* Metrik (angka 1000, 4, ResNet18) */
+    [data-testid="stMetricLabel"] {
+        color: #475569 !important;
+    }
+    [data-testid="stMetricValue"] {
+        color: #0B3D91 !important;
+        font-weight: 700 !important;
+    }
+
+    /* Tabel Dataframe & tabel statis */
+    table, th, td {
+        color: #1E293B !important;
+    }
+    thead tr th {
+        color: #FFFFFF !important;
+        background-color: #1E247A !important;
+    }
+    tbody tr td {
+        color: #1E293B !important;
+    }
+
+    /* Sidebar biru gelap */
     section[data-testid="stSidebar"] {
         background: linear-gradient(180deg, #1E247A 0%, #171B5E 100%);
     }
-
     section[data-testid="stSidebar"] p,
     section[data-testid="stSidebar"] h1,
     section[data-testid="stSidebar"] h2,
@@ -185,6 +214,7 @@ st.markdown(
         color: #FFFFFF !important;
     }
 
+    /* Tombol navigasi sidebar */
     section[data-testid="stSidebar"] .stButton > button {
         background: #00A8E8 !important;
         color: #FFFFFF !important;
@@ -196,12 +226,10 @@ st.markdown(
         font-size: 14px !important;
         width: 100% !important;
     }
-
     section[data-testid="stSidebar"] .stButton > button p {
         color: #FFFFFF !important;
         font-weight: 600 !important;
     }
-
     section[data-testid="stSidebar"] .stButton > button:hover {
         background: #0284C7 !important;
         color: #FFFFFF !important;
@@ -214,18 +242,8 @@ st.markdown(
         color: white;
         margin-bottom: 18px;
     }
-
-    .top-banner h2 {
-        margin: 0;
-        font-size: 24px;
-        color: #FFFFFF;
-    }
-
-    .top-banner p {
-        margin: 4px 0 0 0;
-        font-size: 13px;
-        color: #CBD5F5;
-    }
+    .top-banner h2 { margin: 0; font-size: 24px; color: #FFFFFF !important; }
+    .top-banner p { margin: 4px 0 0 0; font-size: 13px; color: #CBD5F5 !important; }
 
     .card {
         background: #FFFFFF;
@@ -234,19 +252,10 @@ st.markdown(
         border: 1px solid #E2E8F0;
         box-shadow: 0 2px 8px rgba(0,0,0,0.04);
         margin-bottom: 14px;
-    }
-
-    .card-title {
-        font-weight: 700;
-        font-size: 15px;
-        margin-bottom: 6px;
         color: #1E293B;
     }
-
-    .card-desc {
-        font-size: 13px;
-        color: #475569;
-    }
+    .card-title { font-weight: 700; font-size: 15px; margin-bottom: 6px; color: #1E293B; }
+    .card-desc { font-size: 13px; color: #475569; }
 
     .stButton > button {
         width: 100%;
@@ -254,6 +263,7 @@ st.markdown(
         font-weight: 600;
     }
 
+    /* Responsif HP dan Tablet */
     @media (max-width: 768px) {
         .block-container {
             padding-left: 0.8rem !important;
@@ -339,6 +349,7 @@ with st.sidebar:
     st.markdown("---")
     st.markdown("#### Informasi Akademik")
     st.markdown(f"📘 {IDENTITAS['tugas']}")
+    st.markdown(f"🆔 NIM: {IDENTITAS['nim']}")
     st.markdown("🎓 Dosen:")
     for d in IDENTITAS["dosen"]:
         st.markdown(f"&nbsp;&nbsp;&nbsp;{d}")
@@ -473,7 +484,7 @@ elif page == "Fitur Klasifikasi":
             st.success(d["saran"])
         else:
             st.markdown(
-                "<div style='padding:14px;border-radius:8px;background:#E2E8F0;'>Menunggu gambar...</div>",
+                "<div style='padding:14px;border-radius:8px;background:#E2E8F0;color:#1E293B;'>Menunggu gambar...</div>",
                 unsafe_allow_html=True,
             )
             st.markdown("**Tingkat Keyakinan:** -")
@@ -598,7 +609,7 @@ elif page == "Tentang":
                 dengan mengenali jenis awan hanya dari foto. Aplikasi ini mengklasifikasikan citra awan ke
                 dalam empat kelas utama, yaitu: Cumulus, Stratus, Cirrus, dan Nimbus. Hasilnya dapat
                 menampilkan gambaran cuaca, serta saran aktivitas. Proyek ini dikembangkan oleh
-                <b>{IDENTITAS['nama']}</b> ({IDENTITAS['prodi']}, {IDENTITAS['kampus']}, {IDENTITAS['tahun']})
+                <b>{IDENTITAS['nama']}</b> (NIM: {IDENTITAS['nim']}, {IDENTITAS['prodi']}, {IDENTITAS['kampus']}, {IDENTITAS['tahun']})
                 di bawah bimbingan Ibu {IDENTITAS['dosen'][0]} dan Ibu {IDENTITAS['dosen'][1]}.
             </p>
             <hr style="border:none;border-top:1px solid #E2E8F0;margin:20px 0;">
