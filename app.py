@@ -734,4 +734,32 @@ elif page == "Tentang":
     st.markdown(
         """
         <div class="top-banner">
-            <h2>Tentang Aplikasi</h
+            <h2>Tentang Aplikasi</h2>
+            <p>Informasi proyek dan identitas pengembang CloudLens</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    st.markdown(
+        f"""
+        <div class="card" style="padding:28px;">
+            <h2 style="color:#1E293B;">Tentang CloudLens</h2>
+            <p style="color:#475569;font-size:14px;line-height:1.6;">
+                CloudLens adalah proyek Tugas Akhir untuk mata kuliah Algoritma dan Pemrograman (Fisika A)
+                di Universitas Pendidikan Indonesia. Aplikasi ini dikembangkan untuk membantu siapa saja
+                seperti pelajar, petani, atau warga yang membutuhkan informasi mengenai perkiraan cuaca
+                dengan mengenali jenis awan hanya dari foto. Aplikasi ini mengklasifikasikan citra awan ke
+                dalam empat kelas utama, yaitu: Cumulus, Stratus, Cirrus, dan Nimbus. Hasilnya dapat
+                menampilkan gambaran cuaca, serta saran aktivitas. Proyek ini dikembangkan oleh
+                <b>{IDENTITAS['nama']}</b> (NIM: {IDENTITAS['nim']}, {IDENTITAS['prodi']}, {IDENTITAS['kampus']}, {IDENTITAS['tahun']})
+                di bawah bimbingan Ibu {IDENTITAS['dosen'][0]} dan Ibu {IDENTITAS['dosen'][1]}.
+            </p>
+            <hr style="border:none;border-top:1px solid #E2E8F0;margin:20px 0;">
+            <p style="color:#94A3B8;font-size:12px;">
+                © 2026 CloudLens. Dibuat oleh {IDENTITAS['nama']}.<br>All Rights Reserved.
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
