@@ -167,13 +167,16 @@ bg64 = get_bg_base64()
 st.markdown(
     """
     <style>
-    .stApp {
+.stApp {
         background: #EEF4FB;
     }
+
+    /* Sidebar */
     section[data-testid="stSidebar"] {
         background: linear-gradient(180deg, #1E247A 0%, #171B5E 100%);
     }
-  section[data-testid="stSidebar"] p,
+
+    section[data-testid="stSidebar"] p,
     section[data-testid="stSidebar"] h1,
     section[data-testid="stSidebar"] h2,
     section[data-testid="stSidebar"] h3,
@@ -183,7 +186,7 @@ st.markdown(
         color: #FFFFFF !important;
     }
 
-    /* Tombol navigasi sidebar: latar biru, teks putih */
+    /* Tombol navigasi sidebar */
     section[data-testid="stSidebar"] .stButton > button {
         background: #00A8E8 !important;
         color: #FFFFFF !important;
@@ -193,6 +196,7 @@ st.markdown(
         padding: 10px 14px !important;
         text-align: center !important;
         font-size: 14px !important;
+        width: 100% !important;
     }
 
     section[data-testid="stSidebar"] .stButton > button p {
@@ -205,11 +209,61 @@ st.markdown(
         color: #FFFFFF !important;
     }
 
-    /* Responsif untuk HP dan laptop */
+    /* Banner atas */
+    .top-banner {
+        background: linear-gradient(90deg, #20267D 0%, #2B3A9E 100%);
+        padding: 20px 26px;
+        border-radius: 10px;
+        color: white;
+        margin-bottom: 18px;
+    }
+
+    .top-banner h2 {
+        margin: 0;
+        font-size: 24px;
+        color: #FFFFFF;
+    }
+
+    .top-banner p {
+        margin: 4px 0 0 0;
+        font-size: 13px;
+        color: #CBD5F5;
+    }
+
+    /* Kartu */
+    .card {
+        background: #FFFFFF;
+        border-radius: 10px;
+        padding: 18px;
+        border: 1px solid #E2E8F0;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        margin-bottom: 14px;
+    }
+
+    .card-title {
+        font-weight: 700;
+        font-size: 15px;
+        margin-bottom: 6px;
+        color: #1E293B;
+    }
+
+    .card-desc {
+        font-size: 13px;
+        color: #475569;
+    }
+
+    .stButton > button {
+        width: 100%;
+        border-radius: 6px;
+        font-weight: 600;
+    }
+
+    /* ===== RESPONSIF HP & TABLET ===== */
     @media (max-width: 768px) {
-        .stApp {
-            padding-left: 0.5rem !important;
-            padding-right: 0.5rem !important;
+        .block-container {
+            padding-left: 0.8rem !important;
+            padding-right: 0.8rem !important;
+            padding-top: 1rem !important;
         }
         .top-banner {
             padding: 14px 16px !important;
@@ -229,6 +283,7 @@ st.markdown(
         }
         .stImage img, .stFileUploader {
             max-width: 100% !important;
+            height: auto !important;
         }
         div[style*="max-width:780px"] {
             margin: 16px 8px !important;
@@ -240,54 +295,20 @@ st.markdown(
         div[style*="display:flex"] > div {
             min-width: 45% !important;
         }
+        table {
+            display: block;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
     }
 
+    /* ===== LAPTOP LEBAR ===== */
     @media (min-width: 1200px) {
         .block-container {
             max-width: 1180px !important;
             padding-top: 1.5rem !important;
         }
     }
-    .top-banner {
-        background: linear-gradient(90deg, #20267D 0%, #2B3A9E 100%);
-        padding: 20px 26px;
-        border-radius: 10px;
-        color: white;
-        margin-bottom: 18px;
-    }
-    .top-banner h2 { margin: 0; font-size: 24px; color: #FFFFFF; }
-    .top-banner p { margin: 4px 0 0 0; font-size: 13px; color: #CBD5F5; }
-
-    .card {
-        background: #FFFFFF;
-        border-radius: 10px;
-        padding: 18px;
-        border: 1px solid #E2E8F0;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-        margin-bottom: 14px;
-    }
-    .card-title { font-weight: 700; font-size: 15px; margin-bottom: 6px; color: #1E293B; }
-    .card-desc { font-size: 13px; color: #475569; }
-
-    .icon-box {
-        width: 42px;
-        height: 42px;
-        border-radius: 8px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 20px;
-        margin-bottom: 10px;
-    }
-    .stButton > button {
-        width: 100%;
-        border-radius: 6px;
-        font-weight: 600;
-    }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
 
 if bg64:
     st.markdown(
