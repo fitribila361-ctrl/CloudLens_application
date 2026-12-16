@@ -263,9 +263,10 @@ st.markdown(
         color: #1E293B !important;
     }
 
+    /* Tab Edukasi Awan & Panduan Cepat biru tua, bukan putih */
     .stTabs [data-baseweb="tab"] p,
     .stTabs [data-baseweb="tab"] span {
-        color: #1E293B !important;
+        color: #0B3D91 !important;
         font-weight: 600 !important;
     }
     .stTabs [aria-selected="true"] p,
@@ -276,6 +277,23 @@ st.markdown(
         background-color: #00A8E8 !important;
     }
 
+    /* Dropdown Pilih Jenis Awan: latar gelap, teks putih */
+    .stSelectbox label,
+    .stSelectbox label p {
+        color: #1E293B !important;
+        font-weight: 600 !important;
+    }
+    .stSelectbox div[data-baseweb="select"] > div {
+        background-color: #1E293B !important;
+        color: #FFFFFF !important;
+        border-radius: 8px !important;
+    }
+    .stSelectbox div[data-baseweb="select"] span,
+    .stSelectbox div[data-baseweb="select"] div {
+        color: #FFFFFF !important;
+    }
+
+    /* Tombol upload putih terang */
     [data-testid="stFileUploader"] button,
     [data-testid="stFileUploader"] button span,
     [data-testid="stFileUploader"] button p,
@@ -346,16 +364,17 @@ st.markdown(
     .card-desc { font-size: 13px; color: #475569; }
     .card ul li { color: #475569 !important; }
 
+    /* Kartu Edukasi biru netral (bukan ungu) */
     .edu-card {
-        background: #F5F0FF;
-        border-left: 8px solid #7C3AED;
+        background: #EAF4FC;
+        border-left: 8px solid #0284C7;
         border-radius: 12px;
         padding: 22px 24px;
         margin-bottom: 16px;
-        box-shadow: 0 4px 12px rgba(124,58,237,0.08);
+        box-shadow: 0 4px 12px rgba(2,132,199,0.10);
     }
     .edu-card h2 {
-        color: #6D28D9 !important;
+        color: #0B3D91 !important;
         margin: 0 0 10px 0;
         font-size: 24px;
     }
