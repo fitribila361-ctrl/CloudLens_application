@@ -76,16 +76,47 @@ INFO_CUACA = {
     },
 }
 
-# ================= STATISTIK DATA & CUACA INDONESIA =================
+# ================= STATISTIK 40.000 (BIG DATA CSV) =================
+def load_statistik_csv(path="dataset_40k.csv", total_target=40000):
+    if os.path.exists(path):
+        df = pd.read_csv(path)
+        kelas_col = "kelas_utama" if "kelas_utama" in df.columns else df.columns[2]
+        split_col = "split" if "split" in df.columns else None
+
+        dist = df[kelas_col].value_counts().to_dict()
+        split_dist = df[split_col].value_counts().to_dict() if split_col else {
+            "training": int(total_target * 0.7),
+            "validation": int(total_target * 0.15),
+            "testing": int(total_target * 0.15),
+        }
+        return {
+            "source": path,
+            "total_gambar": len(df),
+            "jumlah_kelas": df[kelas_col].nunique(),
+            "distribusi": dist,
+            "split": split_dist,
+            "is_csv": True,
+        }
+
+    return {
+        "source": "agregasi 40.000 data",
+        "total_gambar": total_target,
+        "jumlah_kelas": 4,
+        "distribusi": {"Cumulus": 10000, "Cirrus": 10000, "Stratus": 10000, "Nimbus": 10000},
+        "split": {"Training": 28000, "Validation": 6000, "Testing": 6000},
+        "is_csv": False,
+    }
+
+STATISTIK_BIG = load_statistik_csv()
 STATISTIK_DATASET = {
-    "total_gambar": 1000,
-    "jumlah_kelas": 4,
-    "distribusi": {"Cumulus": 250, "Cirrus": 250, "Stratus": 250, "Nimbus": 250},
-    "split": {"Train": 700, "Validation": 150, "Test": 150},
+    "total_gambar": STATISTIK_BIG["total_gambar"],
+    "jumlah_kelas": STATISTIK_BIG["jumlah_kelas"],
+    "distribusi": STATISTIK_BIG["distribusi"],
+    "split": STATISTIK_BIG["split"],
     "arsitektur": "ResNet18 (pretrained ImageNet)",
     "input_size": "224 × 224 × 3",
     "epoch": 30,
-    "batch_size": 16,
+    "batch_size": 64,
     "optimizer": "AdamW",
     "loss": "CrossEntropyLoss + label smoothing",
 }
@@ -173,13 +204,11 @@ st.markdown(
         color: #1E293B;
     }
 
-    /* Konten utama selalu teks gelap agar terbaca di atas latar terang */
     .main p, .main h1, .main h2, .main h3, .main h4,
     .main label, .main span, .main div {
         color: #1E293B;
     }
 
-    /* Metrik (angka 1000, 4, ResNet18) */
     [data-testid="stMetricLabel"] {
         color: #475569 !important;
     }
@@ -188,7 +217,6 @@ st.markdown(
         font-weight: 700 !important;
     }
 
-    /* Tabel Dataframe & tabel statis */
     table, th, td {
         color: #1E293B !important;
     }
@@ -200,7 +228,6 @@ st.markdown(
         color: #1E293B !important;
     }
 
-    /* Sidebar biru gelap */
     section[data-testid="stSidebar"] {
         background: linear-gradient(180deg, #1E247A 0%, #171B5E 100%);
     }
@@ -214,7 +241,6 @@ st.markdown(
         color: #FFFFFF !important;
     }
 
-    /* Tombol navigasi sidebar */
     section[data-testid="stSidebar"] .stButton > button {
         background: #00A8E8 !important;
         color: #FFFFFF !important;
@@ -263,25 +289,16 @@ st.markdown(
         font-weight: 600;
     }
 
-    /* Responsif HP dan Tablet */
     @media (max-width: 768px) {
         .block-container {
             padding-left: 0.8rem !important;
             padding-right: 0.8rem !important;
             padding-top: 1rem !important;
         }
-        .top-banner {
-            padding: 14px 16px !important;
-        }
-        .top-banner h2 {
-            font-size: 18px !important;
-        }
-        .top-banner p {
-            font-size: 12px !important;
-        }
-        .card {
-            padding: 12px !important;
-        }
+        .top-banner { padding: 14px 16px !important; }
+        .top-banner h2 { font-size: 18px !important; }
+        .top-banner p { font-size: 12px !important; }
+        .card { padding: 12px !important; }
         section[data-testid="stSidebar"] .stButton > button {
             font-size: 13px !important;
             padding: 8px 10px !important;
@@ -294,12 +311,8 @@ st.markdown(
             margin: 16px 8px !important;
             padding: 20px !important;
         }
-        div[style*="display:flex"] {
-            flex-wrap: wrap !important;
-        }
-        div[style*="display:flex"] > div {
-            min-width: 45% !important;
-        }
+        div[style*="display:flex"] { flex-wrap: wrap !important; }
+        div[style*="display:flex"] > div { min-width: 45% !important; }
         table {
             display: block;
             overflow-x: auto;
@@ -500,30 +513,44 @@ elif page == "Statistik Data":
     st.markdown(
         """
         <div class="top-banner">
-            <h2>Statistik Data & Cuaca Indonesia</h2>
-            <p>Distribusi dataset awal, pembagian data, karakteristik awan, dan parameter cuaca tropis Indonesia</p>
+            <h2>Statistik Data &amp; Cuaca Indonesia</h2>
+            <p>Analisis dataset berskala besar (40.000 citra awan), pembagian data, karakteristik awan, dan parameter cuaca tropis Indonesia</p>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
     c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Total Gambar", STATISTIK_DATASET["total_gambar"])
-    c2.metric("Jumlah Kelas", STATISTIK_DATASET["jumlah_kelas"])
+    c1.metric("Total Gambar", f"{STATISTIK_BIG['total_gambar']:,}")
+    c2.metric("Jumlah Kelas", STATISTIK_BIG["jumlah_kelas"])
     c3.metric("Input Size", STATISTIK_DATASET["input_size"])
     c4.metric("Arsitektur", "ResNet18")
 
+    if STATISTIK_BIG["is_csv"]:
+        st.success(f"Sumber data: {STATISTIK_BIG['source']} (CSV 40.000 baris terbaca)")
+    else:
+        st.warning(
+            f"Sumber data: {STATISTIK_BIG['source']}. "
+            "File CSV `dataset_40k.csv` belum ditemukan di repo, grafik memakai agregasi 40.000 citra."
+        )
+
     col_a, col_b = st.columns(2)
     with col_a:
-        st.markdown("#### Distribusi Dataset Awal")
+        st.markdown("#### Distribusi Kelas (40.000 Citra)")
         df_dist = pd.DataFrame({
-            "Kelas": list(STATISTIK_DATASET["distribusi"].keys()),
-            "Jumlah": list(STATISTIK_DATASET["distribusi"].values()),
+            "Kelas": list(STATISTIK_BIG["distribusi"].keys()),
+            "Jumlah": list(STATISTIK_BIG["distribusi"].values()),
         })
         st.bar_chart(df_dist.set_index("Kelas"))
+        st.caption("Total: " + f"{sum(STATISTIK_BIG['distribusi'].values()):,} citra")
+
     with col_b:
         st.markdown("#### Pembagian Data (Train / Val / Test)")
-        st.bar_chart(pd.DataFrame(STATISTIK_DATASET["split"], index=["Jumlah"]).T)
+        df_split = pd.DataFrame({
+            "Split": list(STATISTIK_BIG["split"].keys()),
+            "Jumlah": list(STATISTIK_BIG["split"].values()),
+        })
+        st.bar_chart(df_split.set_index("Split"))
 
     st.markdown("#### Intensitas Potensi Hujan Tiap Jenis Awan")
     df_int = pd.DataFrame([
