@@ -368,8 +368,7 @@ page = st.session_state.page
 if page == "Beranda":
     st.markdown(
         """
-        <div style="max-width:780px;margin:40px auto;padding:36px;border-radius:12px;
-                    background:rgba(255,255,255,0.95);box-shadow:0 8px 28px rgba(0,0,0,0.22);">
+        <div style="max-width:780px;margin:40px auto;padding:36px;border-radius:12px;background:rgba(255,255,255,0.95);box-shadow:0 8px 28px rgba(0,0,0,0.22);">
             <h1 style="text-align:center;color:#1E247A;margin-bottom:4px;font-size:32px;">
                 Selamat Datang di <span style="color:#00A8E8;">CloudLens</span>
             </h1>
